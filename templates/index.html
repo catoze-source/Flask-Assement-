@@ -1,0 +1,82 @@
+<!doctype html>
+<html>
+<head>
+  <title>Study Task List</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>Study Task List</h1>
+
+    <form action="/add" method="post">
+      <input type="text" name="title" placeholder="Task title" required>
+      <input type="text" name="subject" placeholder="Subject" required>
+      <input type="date" name="due_date">
+
+      <select name="priority">
+        <option value="Low">Low</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="High">High</option>
+      </select>
+
+      <button type="submit">Add Task</button>
+    </form>
+
+    <section>
+      <h2>Tasks</h2>
+
+      <div class="filters">
+        <a href="/" class="{% if task_filter == 'all' %}active-filter{% endif %}">All</a>
+        <a href="/?filter=active" class="{% if task_filter == 'active' %}active-filter{% endif %}">Active</a>
+        <a href="/?filter=completed" class="{% if task_filter == 'completed' %}active-filter{% endif %}">Completed</a>
+      </div>
+
+      <form action="/" method="get" class="search-form">
+        <input type="hidden" name="filter" value="{{ task_filter }}">
+        <input type="text" name="search" placeholder="Search tasks" value="{{ search }}">
+        <button type="submit">Search</button>
+        <a href="/?filter={{ task_filter }}" class="clear-link">Clear</a>
+      </form>
+
+
+      {% if tasks %}
+        {% for task in tasks %}
+          <div class="task-card {% if task.completed %}completed-card{% endif %}">
+            <div>
+              <h3 class="{% if task.completed %}completed{% endif %}">
+                {{ task.title }}
+              </h3>
+              <p>Subject: {{ task.subject }}</p>
+              <p>Due date: {{ task.due_date[8:10] }}/{{ task.due_date[5:7] }}/{{ task.due_date[0:4] }}</p>
+              <p>Priority: {{ task.priority }}</p>
+
+              {% if task.completed %}
+                <p class="status complete-status">Status: Complete</p>
+              {% else %}
+                <p class="status active-status">Status: Active</p>
+              {% endif %}
+
+            </div>
+
+            <div class="actions">
+              {% if not task.completed %}
+                <form action="/complete/{{ task.id }}" method="post">
+                  <button type="submit">Complete</button>
+                </form>
+              {% endif %}
+
+              <a href="/edit/{{ task.id }}" class="edit-link">Edit</a>
+
+              <form action="/delete/{{ task.id }}" method="post">
+                <button type="submit" class="delete">Delete</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>No tasks found.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
