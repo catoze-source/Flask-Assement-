@@ -1,4 +1,3 @@
-
 import os
 import sqlite3
 from flask import Flask, render_template, request, redirect
@@ -16,9 +15,16 @@ def get_db_connection():
 
 
 @app.route("/")
-def index():
+def dashboard():
+    return render_template("dashboard.html")
+
+
+@app.route("/tasks")
+def tasks_page():
     task_filter = request.args.get("filter", "all")
+    priority_filter = request.args.get("priority", "all")
     search = request.args.get("search", "")
+    sort = request.args.get("sort", "none")
 
     conn = get_db_connection()
 
@@ -30,18 +36,29 @@ def index():
     elif task_filter == "active":
         query += " AND completed = 0"
 
+    if priority_filter != "all":
+        query += " AND priority = ?"
+        params.append(priority_filter)
+
     if search:
         query += " AND (title LIKE ? OR subject LIKE ?)"
         params.extend([f"%{search}%", f"%{search}%"])
+
+    if sort == "oldest":
+        query += " ORDER BY due_date ASC"
+    elif sort == "newest":
+        query += " ORDER BY due_date DESC"
 
     tasks = conn.execute(query, params).fetchall()
     conn.close()
 
     return render_template(
-        "index.html",
+        "tasks.html",
         tasks=tasks,
         task_filter=task_filter,
-        search=search
+        priority_filter=priority_filter,
+        search=search,
+        sort=sort,
     )
 
 
@@ -60,7 +77,7 @@ def add_task():
     conn.commit()
     conn.close()
 
-    return redirect("/")
+    return redirect("/tasks")
 
 
 @app.route("/complete/<int:task_id>", methods=["POST"])
@@ -70,7 +87,7 @@ def complete_task(task_id):
     conn.commit()
     conn.close()
 
-    return redirect("/")
+    return redirect("/tasks")
 
 
 @app.route("/delete/<int:task_id>", methods=["POST"])
@@ -80,7 +97,8 @@ def delete_task(task_id):
     conn.commit()
     conn.close()
 
-    return redirect("/")
+    return redirect("/tasks")
+
 
 @app.route("/edit/<int:task_id>")
 def edit_task(task_id):
@@ -106,8 +124,8 @@ def update_task(task_id):
     conn.commit()
     conn.close()
 
-    return redirect("/")
+    return redirect("/tasks")
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

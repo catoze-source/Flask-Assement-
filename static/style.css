@@ -160,3 +160,12 @@ select {
 .clear-link:hover {
   background: #d1d5db;
 }
+
+.sort-form {
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.sort-form label {
+  font-weight: bold;
+}

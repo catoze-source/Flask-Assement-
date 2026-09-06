@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <title>{% block title %}Study Planner{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <h1 class="site-title">Study Planner</h1>
+
+    <div class="nav-links">
+      <a href="/">Dashboard</a>
+      <a href="/tasks">Tasks</a>
+      <a href="/calendar">Calendar</a>
+      <a href="/timer">Study Timer</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
