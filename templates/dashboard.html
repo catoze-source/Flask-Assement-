@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Study Planner{% endblock %}
+
+{% block content %}
+  <section class="hero-panel">
+    <div>
+      <p class="eyebrow">Study Planner</p>
+      <h2>Good Mahi!</h2>
+      <p>Keep your schoolwork organised without everything feeling like a rush.</p>
+    </div>
+
+    <a href="/tasks" class="hero-button">Add New Task</a>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <p>Total Tasks</p>
+      <strong>{{ total_tasks }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <p>Active Tasks</p>
+      <strong>{{ active_tasks }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <p>Completed</p>
+      <strong>{{ completed_tasks }}</strong>
+    </div>
+
+    <div class="stat-card warning-card">
+      <p>High Priority</p>
+      <strong>{{ high_priority_tasks }}</strong>
+    </div>
+  </section>
+
+  <section class="dashboard-grid">
+    <div>
+      <div class="panel focus-panel">
+        <p class="eyebrow">Today's Focus</p>
+
+        {% if focus_task %}
+          <h3>{{ focus_task.title }}</h3>
+          <p>{{ focus_task.subject }}</p>
+
+          {% if focus_task.due_date %}
+            <span class="date-badge">
+              Due {{ focus_task.due_date[8:10] }}/{{ focus_task.due_date[5:7] }}/{{ focus_task.due_date[0:4] }}
+            </span>
+          {% endif %}
+        {% else %}
+          <h3>No active task selected</h3>
+          <p>Add a task to start planning your study time.</p>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h3>Upcoming Deadlines</h3>
+
+        {% if upcoming_tasks %}
+          {% for task in upcoming_tasks %}
+            <div class="mini-task">
+              <div>
+                <strong>{{ task.title }}</strong>
+                <p>{{ task.subject }}</p>
+              </div>
+
+              <span>{{ task.due_date[8:10] }}/{{ task.due_date[5:7] }}/{{ task.due_date[0:4] }}</span>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>No upcoming deadlines yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>Quick Actions</h3>
+
+        <div class="dashboard-links stacked-links">
+          <a href="/tasks">Manage Tasks</a>
+          <a href="/calendar">View Calendar</a>
+          <a href="/timer">Start Study Timer</a>
+        </div>
+      </div>
+
+      <div class="panel tip-panel">
+        <h3>Small Study Tip</h3>
+        <p>Start with one task for ten minutes. Beginning is usually the hardest part.</p>
+      </div>
+    </div>
+  </section>
+{% endblock %}
